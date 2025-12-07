@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Tarefas por Dia da Semana</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f2f2;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #0002;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            background: #28a745;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #218838;
+        }
+
+        .dia-semana {
+            margin-top: 30px;
+            margin-bottom: 20px;
+        }
+
+        .dia-semana h2 {
+            background: #007bff;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .tarefa {
+            background: #eee;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .concluida {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .botoes {
+            display: flex;
+            gap: 5px;
+        }
+
+        .botoes button {
+            width: auto;
+            padding: 5px 10px;
+            background: #007bff;
+            font-size: 14px;
+        }
+
+        .botoes button.remover {
+            background: #dc3545;
+        }
+
+        .botoes button.concluir {
+            background: #28a745;
+        }
+
+        .icone {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+
+        .tarefa-texto {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .sem-tarefas {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Lista de Tarefas por Dia da Semana</h1>
+
+    <div class="container">
+        <div class="form-group">
+            <input id="entrada" type="text" placeholder="Digite uma tarefa...">
+            <select id="diaSelecionado">
+                <option value="segunda">Segunda-feira</option>
+                <option value="terca">Terça-feira</option>
+                <option value="quarta">Quarta-feira</option>
+                <option value="quinta">Quinta-feira</option>
+                <option value="sexta">Sexta-feira</option>
+                <option value="sabado">Sábado</option>
+                <option value="domingo">Domingo</option>
+            </select>
+            <button onclick="adicionar()">Adicionar Tarefa</button>
+        </div>
+
+        <div id="lista"></div>
+    </div>
+
+    <script>
+        let tarefas = {
+            segunda: [],
+            terca: [],
+            quarta: [],
+            quinta: [],
+            sexta: [],
+            sabado: [],
+            domingo: []
+        };
+
+        const diasSemana = ['segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado', 'domingo'];
+        const nomesDias = {
+            segunda: 'Segunda-feira',
+            terca: 'Terça-feira',
+            quarta: 'Quarta-feira',
+            quinta: 'Quinta-feira',
+            sexta: 'Sexta-feira',
+            sabado: 'Sábado',
+            domingo: 'Domingo'
+        };
+
+        // FUNÇÃO QUE ESCOLHE ÍCONE PELO TEXTO
+        function gerarIcone(texto) {
+            texto = texto.toLowerCase();
+
+            if (texto.includes("estudar") || texto.includes("prova")) return "📚";
+            if (texto.includes("academia") || texto.includes("treinar")) return "💪";
+            if (texto.includes("comprar") || texto.includes("mercado")) return "🛒";
+            if (texto.includes("ler") || texto.includes("livro")) return "📖";
+            if (texto.includes("escrever") || texto.includes("escrito")) return "📝";
+            if (texto.includes("assistir") || texto.includes("filme")) return "🎥";
+            if (texto.includes("ouvir") || texto.includes("musica")) return "🎵";
+            if (texto.includes("dormir") || texto.includes("sono")) return "💤";
+            if (texto.includes("brincar") || texto.includes("jogo")) return "🎮";
+            if (texto.includes("passear") || texto.includes("andar")) return "🚶";
+            if (texto.includes("trabalhar") || texto.includes("emprego")) return "💼";
+            if (texto.includes("viajar") || texto.includes("viagem")) return "🌍";  
+            if (texto.includes("cozinhar") || texto.includes("receita")) return "🍳";
+            if (texto.includes("limpar") || texto.includes("organizar")) return "🧹";
+            if (texto.includes("ajudar") || texto.includes("socorro")) return "🆘";
+            if (texto.includes("ensinar") || texto.includes("tutor")) return "🎓";
+            if (texto.includes("criar") || texto.includes("inventar")) return "💡";
+            if (texto.includes("corrigir") || texto.includes("revisar")) return "🔍";
+            if (texto.includes("aprender")) return "📚";
+            if (texto.includes("praticar") || texto.includes("exercicio")) return "💪";
+            if (texto.includes("procurar") || texto.includes("buscar")) return "🔍";
+            
+            return "📋"; // Ícone padrão
+        }
+
+        function adicionar() {
+            const entrada = document.getElementById('entrada');
+            const diaSelecionado = document.getElementById('diaSelecionado').value;
+            const texto = entrada.value.trim();
+
+            if (texto === '') {
+                alert('Por favor, digite uma tarefa!');
+                return;
+            }
+
+            const novaTarefa = {
+                id: Date.now(),
+                texto: texto,
+                concluida: false
+            };
+
+            tarefas[diaSelecionado].push(novaTarefa);
+            entrada.value = '';
+            renderizar();
+        }
+
+        function remover(dia, id) {
+            tarefas[dia] = tarefas[dia].filter(t => t.id !== id);
+            renderizar();
+        }
+
+        function toggleConcluida(dia, id) {
+            const tarefa = tarefas[dia].find(t => t.id === id);
+            if (tarefa) {
+                tarefa.concluida = !tarefa.concluida;
+                renderizar();
+            }
+        }
+
+        function renderizar() {
+            const lista = document.getElementById('lista');
+            lista.innerHTML = '';
+
+            diasSemana.forEach(dia => {
+                if (tarefas[dia].length === 0) return;
+
+                const diaDiv = document.createElement('div');
+                diaDiv.className = 'dia-semana';
+
+                const titulo = document.createElement('h2');
+                titulo.textContent = nomesDias[dia];
+                diaDiv.appendChild(titulo);
+
+                tarefas[dia].forEach(tarefa => {
+                    const tarefaDiv = document.createElement('div');
+                    tarefaDiv.className = 'tarefa' + (tarefa.concluida ? ' concluida' : '');
+
+                    const tarefaTexto = document.createElement('div');
+                    tarefaTexto.className = 'tarefa-texto';
+                    
+                    const icone = document.createElement('span');
+                    icone.className = 'icone';
+                    icone.textContent = gerarIcone(tarefa.texto);
+                    
+                    const texto = document.createElement('span');
+                    texto.textContent = tarefa.texto;
+
+                    tarefaTexto.appendChild(icone);
+                    tarefaTexto.appendChild(texto);
+
+                    const botoes = document.createElement('div');
+                    botoes.className = 'botoes';
+
+                    const btnConcluir = document.createElement('button');
+                    btnConcluir.className = 'concluir';
+                    btnConcluir.textContent = tarefa.concluida ? 'Desfazer' : 'Concluir';
+                    btnConcluir.onclick = () => toggleConcluida(dia, tarefa.id);
+
+                    const btnRemover = document.createElement('button');
+                    btnRemover.className = 'remover';
+                    btnRemover.textContent = 'Remover';
+                    btnRemover.onclick = () => remover(dia, tarefa.id);
+
+                    botoes.appendChild(btnConcluir);
+                    botoes.appendChild(btnRemover);
+
+                    tarefaDiv.appendChild(tarefaTexto);
+                    tarefaDiv.appendChild(botoes);
+                    diaDiv.appendChild(tarefaDiv);
+                });
+
+                lista.appendChild(diaDiv);
+            });
+
+            if (lista.innerHTML === '') {
+                const semTarefas = document.createElement('div');
+                semTarefas.className = 'sem-tarefas';
+                semTarefas.textContent = 'Nenhuma tarefa adicionada ainda.';
+                lista.appendChild(semTarefas);
+            }
+        }
+
+        // Permitir adicionar tarefa pressionando Enter
+        document.getElementById('entrada').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                adicionar();
+            }
+        });
+
+        // Renderizar ao carregar a página
+        renderizar();
+    </script>
+</body>
+</html>
